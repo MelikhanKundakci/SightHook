@@ -1,0 +1,15 @@
+.DS_Store
+.commandcode/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+.build/
+build/
+dist/
+*.zip
+*.dSYM
+*.profraw
+*.profdata
+.DS_Store?
+._*

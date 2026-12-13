@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: brew install xcodegen
+
+      - name: Log Xcode version
+        run: xcodebuild -version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build SightHook
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project SightHook.xcodeproj \
+            -scheme SightHook \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath .build/ci \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run SightHookCoreTests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project SightHook.xcodeproj \
+            -scheme SightHookCoreTests \
+            -destination 'platform=macOS' \
+            -derivedDataPath .build/ci \
+            CODE_SIGNING_ALLOWED=NO
