@@ -161,12 +161,12 @@ public struct ProcessShellExecutor: ShellExecuting {
         posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETPGROUP))
         posix_spawnattr_setpgroup(&attributes, 0)
 
-        var arguments: [UnsafeMutablePointer<CChar>?] = [shellPath, "-c", command].map { strdup($0) }
+        let argumentStrings: [String] = [shellPath, "-c", command]
+        var arguments: [UnsafeMutablePointer<CChar>?] = argumentStrings.map { strdup($0) }
         arguments.append(nil)
 
-        var environmentVariables: [UnsafeMutablePointer<CChar>?] = environment.map {
-            strdup("\($0.key)=\($0.value)")
-        }
+        let environmentStrings: [String] = environment.map { "\($0.key)=\($0.value)" }
+        var environmentVariables: [UnsafeMutablePointer<CChar>?] = environmentStrings.map { strdup($0) }
         environmentVariables.append(nil)
 
         defer {
